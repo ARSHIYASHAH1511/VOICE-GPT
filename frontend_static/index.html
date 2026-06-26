@@ -107,14 +107,19 @@
       const iconRef = useRef(null);
       useEffect(() => {
         if (iconRef.current && window.lucide) {
-          lucide.createIcons({
-            icons: { [name]: window.lucide.icons[name] },
-            nameAttr: 'data-lucide',
-            attrs: { class: className, width: size, height: size }
-          });
+          // Convert 'loader-2' to 'Loader2' to match Lucide's internal keys
+          const pascalName = name.split('-').map(p => p.charAt(0).toUpperCase() + p.slice(1)).join('');
+          const iconConfig = window.lucide.icons[pascalName];
+          if (iconConfig) {
+            lucide.createIcons({
+              icons: { [pascalName]: iconConfig },
+              nameAttr: 'data-lucide',
+              attrs: { class: className, width: size, height: size }
+            });
+          }
         }
       }, [name, size, className]);
-      return <i ref={iconRef} data-lucide={name}></i>;
+      return <i ref={iconRef} data-lucide={name.split('-').map(p => p.charAt(0).toUpperCase() + p.slice(1)).join('')}></i>;
     }
 
     // --- Component: TemplateSelector (Left Panel) ---
@@ -222,10 +227,10 @@
             <button 
               onClick={status === "Idle" ? startCall : endCall}
               disabled={status === "Connecting"}
-              className={`relative z-10 w-48 h-48 rounded-full flex items-center justify-center transition-all duration-700 shadow-[0_0_50px_rgba(0,0,0,0.5)] ${
+              className={`relative z-10 w-48 h-48 rounded-full flex flex-col items-center justify-center transition-all duration-700 shadow-[0_0_50px_rgba(0,0,0,0.5)] ${
                 status === "Live" ? "bg-gradient-to-br from-blue-600 to-purple-600 hover:scale-105 hover:shadow-[0_0_60px_rgba(59,130,246,0.6)] animate-orb-pulse" : 
                 status === "Connecting" ? "bg-slate-800" : 
-                "bg-slate-900 hover:bg-slate-800 hover:scale-105 border border-white/5"
+                "bg-slate-900 hover:bg-slate-800 hover:scale-105 border border-white/5 group"
               }`}
             >
               {status === "Live" ? (
@@ -237,7 +242,10 @@
               ) : status === "Connecting" ? (
                 <Icon name="loader-2" size={48} className="text-blue-400 animate-spin" />
               ) : (
-                <Icon name="mic" size={48} className="text-slate-400 group-hover:text-white transition-colors" />
+                <>
+                  <Icon name="mic" size={40} className="text-slate-400 group-hover:text-white transition-colors mb-2" />
+                  <span className="text-sm font-semibold text-slate-300 group-hover:text-white transition-colors">Start Voice Agent</span>
+                </>
               )}
             </button>
           </div>
@@ -346,13 +354,13 @@
             </div>
           </div>
 
-          <button type="submit" disabled={isSaving} className={`w-full py-4 rounded-xl font-bold text-sm tracking-wide transition-all duration-500 flex items-center justify-center gap-2 relative overflow-hidden group ${isSaving ? "bg-slate-800 text-slate-500" : "bg-white text-black hover:bg-slate-200 hover:-translate-y-0.5 hover:shadow-[0_10px_40px_rgba(255,255,255,0.2)]"}`}>
-            {isSaving ? (
-              <><Icon name="loader-2" className="animate-spin" /> Syncing with Server...</>
-            ) : (
-              <><Icon name="save" size={18} /> Save Configuration</>
-            )}
-          </button>
+          <button type="submit" disabled={isSaving} className="w-full bg-white text-slate-900 font-bold text-sm uppercase tracking-widest py-4 rounded-xl hover:bg-slate-200 transition-colors shadow-[0_0_20px_rgba(255,255,255,0.1)] hover:shadow-[0_0_30px_rgba(255,255,255,0.2)] flex justify-center items-center gap-2">
+              {isSaving ? (
+                <><Icon name="Loader2" className="animate-spin" /> Syncing with Server...</>
+              ) : (
+                <><Icon name="Save" size={18} /> Save & Update Live Agent</>
+              )}
+            </button>
         </form>
       );
     }
